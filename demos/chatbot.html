@@ -1,279 +1,813 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bright Smile Dental — Family Dentistry</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        * { font-family: 'Inter', sans-serif; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bright Smile Dental — Your Smile, Our Passion</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      colors: {
+        dental: { 50:'#eff8ff',100:'#dbeefe',200:'#bfe0fe',300:'#93ccfd',400:'#60b0fa',500:'#3b8ff6',600:'#2570eb',700:'#1d5dd8',800:'#1a4caf',900:'#1e408a' },
+      }
+    }
+  }
+}
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { font-family: 'Inter', system-ui, sans-serif; }
 
-        /* Chat widget animations */
-        .chat-window {
-            transform: scale(0) translateY(20px);
-            transform-origin: bottom right;
-            opacity: 0;
-            pointer-events: none;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
-        }
-        .chat-window.open {
-            transform: scale(1) translateY(0);
-            opacity: 1;
-            pointer-events: auto;
-        }
+/* Smooth scroll */
+html { scroll-behavior: smooth; }
 
-        /* Launcher pulse */
-        .launcher-btn {
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .launcher-btn:hover { transform: scale(1.08); box-shadow: 0 8px 30px rgba(99,102,241,0.45); }
-        .launcher-btn.hidden-launcher { transform: scale(0); opacity: 0; pointer-events: none; }
+/* Chat widget animations */
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: .6; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes slideDown {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(20px) scale(.96); }
+}
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+}
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
 
-        /* Message fade-in */
-        @keyframes msgIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .msg-in { animation: msgIn 0.3s ease forwards; }
+.chat-open { animation: slideUp .35s cubic-bezier(.16,1,.3,1) forwards; }
+.chat-close { animation: slideDown .25s cubic-bezier(.7,0,.84,0) forwards; }
+.msg-in { animation: msgIn .3s ease-out forwards; }
 
-        /* Typing dots */
-        @keyframes bounce {
-            0%, 60%, 100% { transform: translateY(0); }
-            30% { transform: translateY(-5px); }
-        }
-        .dot { animation: bounce 1.2s infinite; }
-        .dot:nth-child(2) { animation-delay: 0.15s; }
-        .dot:nth-child(3) { animation-delay: 0.3s; }
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #94a3b8;
+  animation: dotBounce 1.2s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay: .15s; }
+.typing-dot:nth-child(3) { animation-delay: .3s; }
 
-        /* Scrollbar */
-        .chat-messages::-webkit-scrollbar { width: 5px; }
-        .chat-messages::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.launcher-pulse::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(135deg, #3b8ff6, #8b5cf6);
+  animation: pulseRing 2s infinite;
+  z-index: -1;
+}
 
-        /* Subtle hero gradient */
-        .hero-gradient {
-            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #ede9fe 100%);
-        }
-    </style>
+.gradient-animate {
+  background: linear-gradient(135deg, #2570eb, #7c3aed, #3b8ff6, #8b5cf6);
+  background-size: 300% 300%;
+  animation: gradientShift 4s ease infinite;
+}
+
+.chip {
+  display: inline-block; padding: 8px 16px; border-radius: 9999px;
+  background: #f0f4ff; border: 1px solid #dbeafe; color: #1d5dd8;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all .2s; white-space: nowrap;
+}
+.chip:hover { background: #dbeafe; border-color: #93bbfd; transform: translateY(-1px); box-shadow: 0 2px 8px rgba(37,112,235,.15); }
+
+/* Scrollbar */
+.chat-messages::-webkit-scrollbar { width: 5px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+/* Hero parallax-ish gradient */
+.hero-gradient {
+  background: linear-gradient(135deg, rgba(30,64,138,.92) 0%, rgba(37,112,235,.85) 40%, rgba(124,58,237,.75) 100%);
+}
+
+/* Floating shapes */
+.float-shape { position: absolute; border-radius: 50%; opacity: .07; }
+.float-1 { width: 300px; height: 300px; background: #7c3aed; top: 10%; right: -5%; animation: float 6s ease-in-out infinite; }
+.float-2 { width: 200px; height: 200px; background: #3b8ff6; bottom: 20%; left: -3%; animation: float 8s ease-in-out infinite 1s; }
+
+/* Section transitions */
+.reveal { opacity: 0; transform: translateY(30px); transition: all .7s cubic-bezier(.16,1,.3,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Nav glass */
+.nav-glass {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-glass.scrolled {
+  box-shadow: 0 1px 20px rgba(0,0,0,.08);
+}
+
+/* Mobile chat full width */
+@media (max-width: 480px) {
+  #chatWindow {
+    width: 100vw !important;
+    height: 100vh !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    border-radius: 0 !important;
+    max-height: 100vh !important;
+  }
+}
+</style>
 </head>
-<body class="bg-gray-50 text-gray-800 antialiased">
+<body class="bg-white text-gray-800 antialiased">
 
-    <!-- ===== BACKGROUND WEBSITE (Dental Practice) ===== -->
-    <!-- Nav -->
-    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <span class="text-2xl">🦷</span>
-                <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Bright Smile Dental</span>
-            </div>
-            <div class="hidden md:flex gap-8 text-sm font-medium text-gray-500">
-                <a href="#" class="hover:text-indigo-600 transition">Home</a>
-                <a href="#" class="hover:text-indigo-600 transition">Services</a>
-                <a href="#" class="hover:text-indigo-600 transition">About</a>
-                <a href="#" class="hover:text-indigo-600 transition">Contact</a>
-            </div>
-            <a href="#" class="hidden sm:inline-block px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">Book Now</a>
+<!-- ========== NAVIGATION ========== -->
+<nav id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 sm:h-20">
+      <div class="flex items-center space-x-2">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-dental-600 to-dental-400 flex items-center justify-center">
+          <span class="text-white text-lg">🦷</span>
         </div>
-    </nav>
-
-    <!-- Hero -->
-    <section class="hero-gradient py-20 sm:py-28">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center">
-            <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 leading-tight">Your Smile, <span class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Our Priority</span></h1>
-            <p class="mt-4 text-lg text-gray-500 max-w-xl mx-auto">Compassionate, modern dentistry for the whole family. Book your visit today and experience the difference.</p>
-            <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="#" class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">Schedule Appointment</a>
-                <a href="#" class="px-6 py-3 rounded-xl bg-white text-indigo-600 font-semibold border border-indigo-200 hover:border-indigo-400 transition">Our Services</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Services -->
-    <section class="py-16 max-w-6xl mx-auto px-4 sm:px-6">
-        <h2 class="text-2xl font-bold text-center text-gray-900">Our Services</h2>
-        <p class="text-center text-gray-400 mt-2 mb-10">Comprehensive care under one roof</p>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                <div class="text-3xl mb-3">🩺</div>
-                <h3 class="font-semibold text-gray-900">General Checkups</h3>
-                <p class="text-sm text-gray-400 mt-1">Routine exams, cleanings, and preventive care.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                <div class="text-3xl mb-3">🚨</div>
-                <h3 class="font-semibold text-gray-900">Emergency Care</h3>
-                <p class="text-sm text-gray-400 mt-1">Same-day appointments for urgent dental needs.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                <div class="text-3xl mb-3">✨</div>
-                <h3 class="font-semibold text-gray-900">Cosmetic Dentistry</h3>
-                <p class="text-sm text-gray-400 mt-1">Whitening, veneers, and smile makeovers.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition">
-                <div class="text-3xl mb-3">🛡️</div>
-                <h3 class="font-semibold text-gray-900">Preventive Care</h3>
-                <p class="text-sm text-gray-400 mt-1">Sealants, fluoride treatments, and education.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-400 py-10 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
-            <span>© 2026 Bright Smile Dental. All rights reserved.</span>
-            <span>(555) 123-4567 · info@brightsmile.demo</span>
-        </div>
-    </footer>
-
-
-    <!-- ===== CHATBOT WIDGET ===== -->
-
-    <!-- Launcher Button -->
-    <button id="chat-launcher" class="launcher-btn fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full text-white shadow-xl flex items-center justify-center cursor-pointer border-0 outline-none" onclick="toggleChat()">
-        <svg id="icon-chat" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-        <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 absolute transition-transform duration-200 scale-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-    </button>
-
-    <!-- Chat Window -->
-    <div id="chat-window" class="chat-window fixed bottom-24 right-5 z-50 w-[370px] max-w-[calc(100vw-2.5rem)] rounded-2xl shadow-2xl bg-white border border-gray-200 flex flex-col overflow-hidden" style="height: 520px; max-height: calc(100vh - 8rem);">
-
-        <!-- Header -->
-        <div class="flex items-center gap-3 px-5 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white shrink-0">
-            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-lg">🤖</div>
-            <div class="flex-1 min-w-0">
-                <div class="font-semibold text-sm leading-tight">AI Assistant</div>
-                <div class="text-[11px] text-indigo-200">Bright Smile Dental</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                <span class="text-[11px] text-indigo-200">Online</span>
-            </div>
-        </div>
-
-        <!-- Messages -->
-        <div id="chat-messages" class="chat-messages flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gray-50/80">
-            <!-- Welcome message injected by JS -->
-        </div>
-
-        <!-- Quick replies -->
-        <div id="quick-replies" class="px-4 pb-2 flex flex-wrap gap-2 shrink-0 bg-white border-t border-gray-100 pt-3">
-            <button onclick="sendQuick(this)" class="quick-btn text-xs px-3 py-1.5 rounded-full border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition cursor-pointer bg-white">What are your hours?</button>
-            <button onclick="sendQuick(this)" class="quick-btn text-xs px-3 py-1.5 rounded-full border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition cursor-pointer bg-white">How do I book an appointment?</button>
-            <button onclick="sendQuick(this)" class="quick-btn text-xs px-3 py-1.5 rounded-full border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition cursor-pointer bg-white">What services do you offer?</button>
-            <button onclick="sendQuick(this)" class="quick-btn text-xs px-3 py-1.5 rounded-full border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition cursor-pointer bg-white">What insurance do you accept?</button>
-        </div>
-
-        <!-- Input -->
-        <div class="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-white shrink-0">
-            <input id="chat-input" type="text" placeholder="Type a message…" class="flex-1 text-sm px-4 py-2.5 rounded-xl bg-gray-100 border-0 outline-none focus:ring-2 focus:ring-indigo-300 transition" onkeydown="if(event.key==='Enter')sendMessage()">
-            <button onclick="sendMessage()" class="w-9 h-9 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-center hover:opacity-90 transition cursor-pointer border-0 shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </button>
-        </div>
-
-        <!-- Powered by -->
-        <div class="text-center text-[10px] text-gray-300 py-1.5 bg-white">Powered by <span class="font-semibold text-gray-400">NovaSite.ai</span></div>
+        <span class="text-xl font-bold text-gray-900">Bright Smile <span class="text-dental-600">Dental</span></span>
+      </div>
+      <div class="hidden md:flex items-center space-x-8">
+        <a href="#services" class="text-sm font-medium text-gray-600 hover:text-dental-600 transition-colors">Services</a>
+        <a href="#team" class="text-sm font-medium text-gray-600 hover:text-dental-600 transition-colors">Our Team</a>
+        <a href="#testimonials" class="text-sm font-medium text-gray-600 hover:text-dental-600 transition-colors">Reviews</a>
+        <a href="#contact" class="text-sm font-medium text-gray-600 hover:text-dental-600 transition-colors">Contact</a>
+        <a href="#" class="inline-flex items-center px-5 py-2.5 rounded-full bg-dental-600 text-white text-sm font-semibold hover:bg-dental-700 transition-all shadow-lg shadow-dental-600/25 hover:shadow-dental-600/40">
+          Book Now
+        </a>
+      </div>
+      <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg hover:bg-gray-100" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
     </div>
+    <div id="mobileMenu" class="hidden md:hidden pb-4 border-t border-gray-100 mt-2 pt-4 space-y-3">
+      <a href="#services" class="block text-sm font-medium text-gray-600 py-2">Services</a>
+      <a href="#team" class="block text-sm font-medium text-gray-600 py-2">Our Team</a>
+      <a href="#testimonials" class="block text-sm font-medium text-gray-600 py-2">Reviews</a>
+      <a href="#contact" class="block text-sm font-medium text-gray-600 py-2">Contact</a>
+      <a href="#" class="block text-center px-5 py-2.5 rounded-full bg-dental-600 text-white text-sm font-semibold">Book Now</a>
+    </div>
+  </div>
+</nav>
 
-    <script>
-        const BUSINESS = 'Bright Smile Dental';
-        let chatOpen = false;
-        let firstOpen = true;
+<!-- ========== HERO ========== -->
+<section class="relative min-h-[90vh] flex items-center overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-br from-dental-900 via-dental-700 to-purple-700"></div>
+  <div class="float-shape float-1"></div>
+  <div class="float-shape float-2"></div>
+  <!-- Abstract dental pattern overlay -->
+  <div class="absolute inset-0 opacity-[.04]" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22><circle cx=%2230%22 cy=%2230%22 r=%224%22 fill=%22white%22/></svg>');"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white/90 text-sm font-medium mb-8" style="animation: fadeInScale .6s ease-out .2s both;">
+        <span class="w-2 h-2 rounded-full bg-green-400 mr-2 animate-pulse"></span>
+        Now accepting new patients
+      </div>
+      <h1 class="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-white leading-[1.1] mb-6" style="animation: fadeInScale .6s ease-out .3s both;">
+        Your Smile,<br>
+        <span class="bg-gradient-to-r from-blue-200 via-purple-200 to-blue-200 bg-clip-text text-transparent">Our Passion</span>
+      </h1>
+      <p class="text-lg sm:text-xl text-blue-100/80 max-w-xl mb-10 leading-relaxed" style="animation: fadeInScale .6s ease-out .5s both;">
+        Experience modern dentistry with a gentle touch. From routine care to complete smile makeovers — we're here for every stage of your dental journey.
+      </p>
+      <div class="flex flex-wrap gap-4" style="animation: fadeInScale .6s ease-out .7s both;">
+        <a href="#" class="inline-flex items-center px-8 py-4 rounded-full bg-white text-dental-700 font-bold text-base hover:bg-blue-50 transition-all shadow-2xl hover:shadow-3xl hover:-translate-y-0.5">
+          Book Appointment
+          <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <a href="#services" class="inline-flex items-center px-8 py-4 rounded-full border-2 border-white/30 text-white font-semibold text-base hover:bg-white/10 transition-all">
+          Our Services
+        </a>
+      </div>
+      <!-- Trust signals -->
+      <div class="flex flex-wrap items-center gap-6 mt-14 pt-8 border-t border-white/10" style="animation: fadeInScale .6s ease-out .9s both;">
+        <div class="text-center">
+          <div class="text-2xl font-bold text-white">15+</div>
+          <div class="text-xs text-blue-200/60 mt-0.5">Years Experience</div>
+        </div>
+        <div class="w-px h-8 bg-white/15"></div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-white">10k+</div>
+          <div class="text-xs text-blue-200/60 mt-0.5">Happy Patients</div>
+        </div>
+        <div class="w-px h-8 bg-white/15"></div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-white">4.9</div>
+          <div class="text-xs text-blue-200/60 mt-0.5">⭐ Google Rating</div>
+        </div>
+        <div class="w-px h-8 bg-white/15"></div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-white">24hr</div>
+          <div class="text-xs text-blue-200/60 mt-0.5">Emergency Line</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        const responses = {
-            'what are your hours?': "We're open Monday to Friday, 8am–6pm, and Saturday 9am–1pm. Would you like to book an appointment?",
-            'how do i book an appointment?': "I can help with that! Just tell me your preferred date and time, and I'll check availability for you. You can also call us at (555) 123-4567.",
-            'what services do you offer?': "We offer a full range of services including:\n\n✅ General checkups\n✅ Emergency care\n✅ Cosmetic procedures\n✅ Preventive care\n\nWould you like to know more about any of these?",
-            'what insurance do you accept?': "We accept most major insurance providers including Aetna, BlueCross BlueShield, Cigna, Delta, and United Healthcare. We also offer flexible payment plans for uninsured patients."
-        };
-        const fallback = "Great question! Let me connect you with our team for a detailed answer. In the meantime, is there anything else I can help with?";
+<!-- ========== SERVICES ========== -->
+<section id="services" class="py-20 sm:py-28 bg-gray-50/50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-dental-50 text-dental-600 text-xs font-semibold tracking-wider uppercase mb-4">Our Services</div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">Comprehensive Dental Care</h2>
+      <p class="text-lg text-gray-500 max-w-2xl mx-auto">From routine checkups to advanced cosmetic procedures, we offer everything you need under one roof.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      <!-- Service cards -->
+      <div class="reveal group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-dental-200 hover:-translate-y-1">
+        <div class="w-14 h-14 rounded-2xl bg-dental-50 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">🦷</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">General Dentistry</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Comprehensive exams, professional cleanings, fillings, and preventive care to keep your smile healthy.</p>
+      </div>
+      <div class="reveal group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-dental-200 hover:-translate-y-1" style="transition-delay:.1s">
+        <div class="w-14 h-14 rounded-2xl bg-purple-50 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">✨</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Cosmetic Dentistry</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Teeth whitening, porcelain veneers, dental bonding, and complete smile makeover transformations.</p>
+      </div>
+      <div class="reveal group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-dental-200 hover:-translate-y-1" style="transition-delay:.2s">
+        <div class="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">🔧</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Restorative Care</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Dental implants, crowns, bridges, and dentures to restore your smile's function and beauty.</p>
+      </div>
+      <div class="reveal group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-dental-200 hover:-translate-y-1" style="transition-delay:.15s">
+        <div class="w-14 h-14 rounded-2xl bg-pink-50 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">👶</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Pediatric Dentistry</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Gentle, fun dental care for children. Building healthy habits that last a lifetime.</p>
+      </div>
+      <div class="reveal group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-dental-200 hover:-translate-y-1" style="transition-delay:.25s">
+        <div class="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">🚨</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Emergency Care</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Same-day emergency appointments. When you need urgent dental care, we're here for you.</p>
+      </div>
+      <div class="reveal group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-dental-200 hover:-translate-y-1" style="transition-delay:.3s">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">😁</div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Orthodontics</h3>
+        <p class="text-gray-500 text-sm leading-relaxed">Invisalign clear aligners and traditional braces for a perfectly straight, confident smile.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-        function toggleChat() {
-            chatOpen = !chatOpen;
-            document.getElementById('chat-window').classList.toggle('open', chatOpen);
-            document.getElementById('icon-chat').style.transform = chatOpen ? 'scale(0)' : 'scale(1)';
-            document.getElementById('icon-close').style.transform = chatOpen ? 'scale(1)' : 'scale(0)';
+<!-- ========== TEAM ========== -->
+<section id="team" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-dental-50 text-dental-600 text-xs font-semibold tracking-wider uppercase mb-4">Our Team</div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">Meet Your Dental Experts</h2>
+      <p class="text-lg text-gray-500 max-w-2xl mx-auto">Our award-winning team combines decades of experience with a genuine passion for patient care.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="reveal text-center group">
+        <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-dental-100 to-dental-200 mb-5 flex items-center justify-center overflow-hidden relative">
+          <div class="text-6xl opacity-80">👩‍⚕️</div>
+          <div class="absolute inset-0 bg-dental-600/0 group-hover:bg-dental-600/10 transition-colors rounded-2xl"></div>
+        </div>
+        <h3 class="font-bold text-gray-900 text-lg">Dr. Sarah Mitchell</h3>
+        <p class="text-dental-600 text-sm font-medium">Lead Dentist, DDS</p>
+        <p class="text-gray-400 text-xs mt-2">Harvard School of Dental Medicine</p>
+      </div>
+      <div class="reveal text-center group" style="transition-delay:.1s">
+        <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-purple-100 to-purple-200 mb-5 flex items-center justify-center overflow-hidden relative">
+          <div class="text-6xl opacity-80">👨‍⚕️</div>
+          <div class="absolute inset-0 bg-purple-600/0 group-hover:bg-purple-600/10 transition-colors rounded-2xl"></div>
+        </div>
+        <h3 class="font-bold text-gray-900 text-lg">Dr. James Park</h3>
+        <p class="text-purple-600 text-sm font-medium">Cosmetic Specialist</p>
+        <p class="text-gray-400 text-xs mt-2">NYU College of Dentistry</p>
+      </div>
+      <div class="reveal text-center group" style="transition-delay:.2s">
+        <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-green-100 to-green-200 mb-5 flex items-center justify-center overflow-hidden relative">
+          <div class="text-6xl opacity-80">👩‍⚕️</div>
+          <div class="absolute inset-0 bg-green-600/0 group-hover:bg-green-600/10 transition-colors rounded-2xl"></div>
+        </div>
+        <h3 class="font-bold text-gray-900 text-lg">Dr. Emily Chen</h3>
+        <p class="text-green-600 text-sm font-medium">Pediatric Dentist</p>
+        <p class="text-gray-400 text-xs mt-2">UCLA School of Dentistry</p>
+      </div>
+      <div class="reveal text-center group" style="transition-delay:.3s">
+        <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200 mb-5 flex items-center justify-center overflow-hidden relative">
+          <div class="text-6xl opacity-80">👨‍⚕️</div>
+          <div class="absolute inset-0 bg-amber-600/0 group-hover:bg-amber-600/10 transition-colors rounded-2xl"></div>
+        </div>
+        <h3 class="font-bold text-gray-900 text-lg">Dr. Marcus Brown</h3>
+        <p class="text-amber-600 text-sm font-medium">Orthodontist</p>
+        <p class="text-gray-400 text-xs mt-2">Columbia University</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-            if (chatOpen && firstOpen) {
-                firstOpen = false;
-                addBotMessage(`Hi! 👋 I'm the AI assistant for ${BUSINESS}. How can I help you today?`);
-            }
-            if (chatOpen) document.getElementById('chat-input').focus();
-        }
+<!-- ========== TESTIMONIALS ========== -->
+<section id="testimonials" class="py-20 sm:py-28 bg-gray-50/50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-dental-50 text-dental-600 text-xs font-semibold tracking-wider uppercase mb-4">Testimonials</div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">What Our Patients Say</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="reveal bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+        <div class="flex text-amber-400 mb-4 text-lg">⭐⭐⭐⭐⭐</div>
+        <p class="text-gray-600 text-sm leading-relaxed mb-6">"Absolutely the best dental experience I've ever had. Dr. Mitchell is incredibly gentle and thorough. The whole office feels modern and welcoming. I actually look forward to my visits now!"</p>
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-dental-100 flex items-center justify-center text-dental-600 font-bold text-sm">JR</div>
+          <div>
+            <div class="font-semibold text-gray-900 text-sm">Jessica Reynolds</div>
+            <div class="text-gray-400 text-xs">Patient since 2019</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal bg-white rounded-2xl p-8 shadow-sm border border-gray-100" style="transition-delay:.1s">
+        <div class="flex text-amber-400 mb-4 text-lg">⭐⭐⭐⭐⭐</div>
+        <p class="text-gray-600 text-sm leading-relaxed mb-6">"My kids used to dread the dentist. Now they ask when their next appointment is! Dr. Chen has a magical way with children. The office is so kid-friendly. Highly recommend for families."</p>
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold text-sm">MT</div>
+          <div>
+            <div class="font-semibold text-gray-900 text-sm">Michael Torres</div>
+            <div class="text-gray-400 text-xs">Patient since 2021</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal bg-white rounded-2xl p-8 shadow-sm border border-gray-100" style="transition-delay:.2s">
+        <div class="flex text-amber-400 mb-4 text-lg">⭐⭐⭐⭐⭐</div>
+        <p class="text-gray-600 text-sm leading-relaxed mb-6">"Dr. Park transformed my smile with veneers and I couldn't be happier. The results exceeded my expectations. Worth every penny. The AI chatbot on their site made booking so easy too!"</p>
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold text-sm">AW</div>
+          <div>
+            <div class="font-semibold text-gray-900 text-sm">Amanda Walsh</div>
+            <div class="text-gray-400 text-xs">Patient since 2022</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        function sendQuick(btn) {
-            const text = btn.textContent.trim();
-            btn.remove();
-            addUserMessage(text);
-            respond(text);
-        }
+<!-- ========== CONTACT / CTA ========== -->
+<section id="contact" class="py-20 sm:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative rounded-3xl overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-dental-900 via-dental-700 to-purple-700"></div>
+      <div class="absolute inset-0 opacity-[.04]" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22><circle cx=%2230%22 cy=%2230%22 r=%224%22 fill=%22white%22/></svg>');"></div>
+      <div class="relative z-10 p-8 sm:p-14 lg:p-20">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="reveal">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-6">Ready for a<br>Brighter Smile?</h2>
+            <p class="text-blue-100/80 text-lg mb-10 leading-relaxed">Schedule your visit today. New patients receive a complimentary consultation and treatment plan.</p>
+            <div class="space-y-5">
+              <div class="flex items-start space-x-4">
+                <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 text-lg">📍</div>
+                <div>
+                  <div class="text-white font-semibold">Visit Us</div>
+                  <div class="text-blue-200/70 text-sm">123 Dental Way, Suite 200 · Austin, TX 78701</div>
+                </div>
+              </div>
+              <div class="flex items-start space-x-4">
+                <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 text-lg">📞</div>
+                <div>
+                  <div class="text-white font-semibold">Call Us</div>
+                  <div class="text-blue-200/70 text-sm">(555) 234-5678</div>
+                </div>
+              </div>
+              <div class="flex items-start space-x-4">
+                <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 text-lg">⏰</div>
+                <div>
+                  <div class="text-white font-semibold">Hours</div>
+                  <div class="text-blue-200/70 text-sm">Mon–Fri: 8am–6pm · Sat: 9am–2pm</div>
+                </div>
+              </div>
+              <div class="flex items-start space-x-4">
+                <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0 text-lg">📧</div>
+                <div>
+                  <div class="text-white font-semibold">Email</div>
+                  <div class="text-blue-200/70 text-sm">hello@brightsmile.dental</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="reveal" style="transition-delay:.15s">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
+              <h3 class="text-xl font-bold text-white mb-6">Book Your Free Consultation</h3>
+              <form class="space-y-4" onsubmit="event.preventDefault();">
+                <input type="text" placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-blue-200/50 text-sm focus:outline-none focus:border-white/40 transition-colors">
+                <input type="email" placeholder="Email Address" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-blue-200/50 text-sm focus:outline-none focus:border-white/40 transition-colors">
+                <input type="tel" placeholder="Phone Number" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-blue-200/50 text-sm focus:outline-none focus:border-white/40 transition-colors">
+                <select class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-blue-200/50 text-sm focus:outline-none focus:border-white/40 transition-colors">
+                  <option value="">Select Service</option>
+                  <option>General Checkup</option>
+                  <option>Teeth Cleaning</option>
+                  <option>Cosmetic Consultation</option>
+                  <option>Emergency Visit</option>
+                  <option>Pediatric Visit</option>
+                </select>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-white text-dental-700 font-bold text-sm hover:bg-blue-50 transition-all shadow-lg">
+                  Request Appointment →
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-            input.value = '';
-            addUserMessage(text);
-            respond(text);
-        }
+<!-- ========== FOOTER ========== -->
+<footer class="bg-gray-900 text-gray-400 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-dental-600 to-dental-400 flex items-center justify-center">
+          <span class="text-white text-sm">🦷</span>
+        </div>
+        <span class="text-white font-bold">Bright Smile Dental</span>
+      </div>
+      <div class="text-sm">© 2024 Bright Smile Dental. All rights reserved.</div>
+      <div class="flex space-x-4 text-xs">
+        <a href="#" class="hover:text-white transition-colors">Privacy</a>
+        <a href="#" class="hover:text-white transition-colors">Terms</a>
+        <a href="#" class="hover:text-white transition-colors">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
 
-        function respond(text) {
-            const key = text.toLowerCase().replace(/[^\w\s?]/g, '').trim();
-            const reply = responses[key] || fallback;
-            showTyping().then(() => addBotMessage(reply));
-        }
 
-        function addUserMessage(text) {
-            const container = document.getElementById('chat-messages');
-            const wrapper = document.createElement('div');
-            wrapper.className = 'flex justify-end msg-in';
-            wrapper.innerHTML = `<div class="max-w-[75%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-indigo-600 text-white text-sm leading-relaxed">${esc(text)}</div>`;
-            container.appendChild(wrapper);
-            scrollBottom();
-        }
+<!-- ====================== CHATBOT WIDGET ====================== -->
 
-        function addBotMessage(text) {
-            const container = document.getElementById('chat-messages');
-            const wrapper = document.createElement('div');
-            wrapper.className = 'flex items-end gap-2 msg-in';
-            const formatted = esc(text).replace(/\n/g, '<br>');
-            wrapper.innerHTML = `
-                <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs shrink-0">AI</div>
-                <div class="max-w-[75%] px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white text-gray-700 text-sm leading-relaxed shadow-sm border border-gray-100">${formatted}</div>`;
-            container.appendChild(wrapper);
-            scrollBottom();
-        }
+<!-- Launcher Button -->
+<div id="chatLauncher" class="fixed bottom-6 right-6 z-[9999] cursor-pointer" onclick="toggleChat()">
+  <div class="relative launcher-pulse">
+    <div class="w-[60px] h-[60px] rounded-full gradient-animate flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform">
+      <!-- Chat icon -->
+      <svg id="launcherIconChat" class="w-7 h-7 text-white transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+      </svg>
+      <!-- Close icon -->
+      <svg id="launcherIconClose" class="w-7 h-7 text-white transition-all hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </div>
+    <!-- Notification badge -->
+    <div id="chatBadge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold shadow-lg">1</div>
+  </div>
+</div>
 
-        function showTyping() {
-            return new Promise(resolve => {
-                const container = document.getElementById('chat-messages');
-                const wrapper = document.createElement('div');
-                wrapper.className = 'flex items-end gap-2 msg-in';
-                wrapper.id = 'typing-indicator';
-                wrapper.innerHTML = `
-                    <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs shrink-0">AI</div>
-                    <div class="px-4 py-3 rounded-2xl rounded-bl-sm bg-white shadow-sm border border-gray-100 flex gap-1.5">
-                        <span class="dot w-2 h-2 rounded-full bg-gray-400"></span>
-                        <span class="dot w-2 h-2 rounded-full bg-gray-400"></span>
-                        <span class="dot w-2 h-2 rounded-full bg-gray-400"></span>
-                    </div>`;
-                container.appendChild(wrapper);
-                scrollBottom();
-                const delay = 800 + Math.random() * 600;
-                setTimeout(() => { wrapper.remove(); resolve(); }, delay);
-            });
-        }
+<!-- Chat Window -->
+<div id="chatWindow" class="fixed bottom-24 right-6 z-[9998] w-[400px] max-h-[600px] h-[580px] rounded-2xl shadow-2xl overflow-hidden flex flex-col bg-white border border-gray-200/50" style="display:none; opacity:0;">
 
-        function scrollBottom() {
-            const c = document.getElementById('chat-messages');
-            c.scrollTop = c.scrollHeight;
-        }
+  <!-- Header -->
+  <div class="gradient-animate px-5 py-4 flex items-center justify-between flex-shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+        <span class="text-white text-sm font-bold">AI</span>
+      </div>
+      <div>
+        <div class="text-white font-semibold text-sm">Bright Smile AI Assistant</div>
+        <div class="flex items-center space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+          <span class="text-white/70 text-xs">Online</span>
+        </div>
+      </div>
+    </div>
+    <button onclick="toggleChat()" class="w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center transition-colors">
+      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    </button>
+  </div>
 
-        function esc(s) {
-            const d = document.createElement('div');
-            d.textContent = s;
-            return d.innerHTML;
-        }
-    </script>
+  <!-- Messages Area -->
+  <div id="chatMessages" class="chat-messages flex-1 overflow-y-auto px-4 py-5 space-y-4 bg-gradient-to-b from-gray-50/50 to-white">
+    <!-- Messages injected here -->
+  </div>
+
+  <!-- Input Bar -->
+  <div class="flex-shrink-0 px-4 py-3 border-t border-gray-100 bg-white">
+    <div class="flex items-center space-x-2">
+      <input id="chatInput" type="text" placeholder="Type your message..." class="flex-1 px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-dental-400 focus:ring-2 focus:ring-dental-100 transition-all" onkeydown="if(event.key==='Enter'){sendMessage();}">
+      <button onclick="sendMessage()" class="w-10 h-10 rounded-xl gradient-animate flex items-center justify-center hover:opacity-90 active:scale-95 transition-all flex-shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      </button>
+    </div>
+    <div class="text-center mt-2">
+      <a href="https://novasite.ai" target="_blank" class="text-[10px] text-gray-400 hover:text-dental-500 transition-colors">Powered by <span class="font-semibold">NovaSite.ai</span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== CHAT STATE =====================
+let chatOpen = false;
+let conversationState = 'initial'; // initial, booking-type, booking-time, services-shown, insurance-shown, hours-shown, fallback
+let messageTimestamps = [];
+
+function toggleChat() {
+  const win = document.getElementById('chatWindow');
+  const badge = document.getElementById('chatBadge');
+  const iconChat = document.getElementById('launcherIconChat');
+  const iconClose = document.getElementById('launcherIconClose');
+
+  if (!chatOpen) {
+    win.style.display = 'flex';
+    requestAnimationFrame(() => {
+      win.classList.remove('chat-close');
+      win.classList.add('chat-open');
+      win.style.opacity = '1';
+    });
+    badge.style.display = 'none';
+    iconChat.classList.add('hidden');
+    iconClose.classList.remove('hidden');
+    chatOpen = true;
+    // Show welcome if first open
+    if (document.getElementById('chatMessages').children.length === 0) {
+      showWelcome();
+    }
+    setTimeout(() => document.getElementById('chatInput').focus(), 400);
+  } else {
+    win.classList.remove('chat-open');
+    win.classList.add('chat-close');
+    iconChat.classList.remove('hidden');
+    iconClose.classList.add('hidden');
+    chatOpen = false;
+    setTimeout(() => { win.style.display = 'none'; win.style.opacity = '0'; }, 250);
+  }
+}
+
+function showWelcome() {
+  addBotMessage("Hi there! 👋 I'm Bright Smile's AI assistant. I can help you book appointments, answer questions about our services, check insurance coverage, and more. How can I help you today?");
+  setTimeout(() => {
+    addChips([
+      "📅 Book an appointment",
+      "🦷 What services do you offer?",
+      "💳 Insurance & pricing",
+      "⏰ Hours & location"
+    ]);
+  }, 400);
+}
+
+// ===================== MESSAGE RENDERING =====================
+function getTimestamp() {
+  return "Just now";
+}
+
+function updateTimestamps() {
+  const now = Date.now();
+  document.querySelectorAll('.msg-time').forEach((el, i) => {
+    if (messageTimestamps[i]) {
+      const diff = Math.floor((now - messageTimestamps[i]) / 60000);
+      el.textContent = diff < 1 ? 'Just now' : diff + 'm ago';
+    }
+  });
+}
+setInterval(updateTimestamps, 30000);
+
+function addBotMessage(text) {
+  const container = document.getElementById('chatMessages');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'flex items-start space-x-2.5 msg-in';
+  wrapper.style.opacity = '0';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'w-7 h-7 rounded-full bg-gradient-to-br from-dental-500 to-purple-500 flex items-center justify-center flex-shrink-0 mt-0.5';
+  avatar.innerHTML = '<span class="text-white text-[9px] font-bold">AI</span>';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'max-w-[85%]';
+
+  const inner = document.createElement('div');
+  inner.className = 'bg-gray-100 rounded-2xl rounded-tl-md px-4 py-3 text-sm text-gray-800 leading-relaxed';
+  inner.innerHTML = formatMessage(text);
+
+  const time = document.createElement('div');
+  time.className = 'msg-time text-[10px] text-gray-400 mt-1 ml-1';
+  time.textContent = getTimestamp();
+
+  bubble.appendChild(inner);
+  bubble.appendChild(time);
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(bubble);
+  container.appendChild(wrapper);
+  messageTimestamps.push(Date.now());
+
+  requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
+  scrollToBottom();
+}
+
+function addUserMessage(text) {
+  const container = document.getElementById('chatMessages');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'flex justify-end msg-in';
+  wrapper.style.opacity = '0';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'max-w-[80%]';
+
+  const inner = document.createElement('div');
+  inner.className = 'bg-gradient-to-br from-dental-600 to-dental-500 rounded-2xl rounded-tr-md px-4 py-3 text-sm text-white leading-relaxed';
+  inner.textContent = text;
+
+  const time = document.createElement('div');
+  time.className = 'msg-time text-[10px] text-gray-400 mt-1 mr-1 text-right';
+  time.textContent = getTimestamp();
+
+  bubble.appendChild(inner);
+  bubble.appendChild(time);
+  wrapper.appendChild(bubble);
+  container.appendChild(wrapper);
+  messageTimestamps.push(Date.now());
+
+  requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
+  scrollToBottom();
+}
+
+function showTypingIndicator() {
+  const container = document.getElementById('chatMessages');
+  const wrapper = document.createElement('div');
+  wrapper.id = 'typingIndicator';
+  wrapper.className = 'flex items-start space-x-2.5 msg-in';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'w-7 h-7 rounded-full bg-gradient-to-br from-dental-500 to-purple-500 flex items-center justify-center flex-shrink-0 mt-0.5';
+  avatar.innerHTML = '<span class="text-white text-[9px] font-bold">AI</span>';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bg-gray-100 rounded-2xl rounded-tl-md px-5 py-4 flex items-center space-x-1.5';
+  bubble.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(bubble);
+  container.appendChild(wrapper);
+  scrollToBottom();
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function addChips(labels) {
+  const container = document.getElementById('chatMessages');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'flex flex-wrap gap-2 pl-10 msg-in';
+  wrapper.style.opacity = '0';
+
+  labels.forEach(label => {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = label;
+    chip.onclick = () => {
+      // Remove all chip containers
+      document.querySelectorAll('.chip').forEach(c => {
+        c.closest('.flex.flex-wrap')?.remove();
+      });
+      handleUserInput(label);
+    };
+    wrapper.appendChild(chip);
+  });
+
+  container.appendChild(wrapper);
+  requestAnimationFrame(() => { wrapper.style.opacity = '1'; });
+  scrollToBottom();
+}
+
+function formatMessage(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function scrollToBottom() {
+  const container = document.getElementById('chatMessages');
+  setTimeout(() => { container.scrollTop = container.scrollHeight; }, 50);
+}
+
+// ===================== CONVERSATION LOGIC =====================
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  handleUserInput(text);
+}
+
+function handleUserInput(text) {
+  addUserMessage(text);
+  // Remove any remaining chips
+  document.querySelectorAll('.chip').forEach(c => {
+    c.closest('.flex.flex-wrap')?.remove();
+  });
+
+  const lower = text.toLowerCase();
+
+  // Determine intent
+  if (conversationState === 'booking-type') {
+    // User picked a visit type
+    conversationState = 'booking-time';
+    botReply("Great choice! We have availability this week:\n\n📅 **Tuesday, Dec 10** — 10:00 AM, 2:30 PM\n📅 **Wednesday, Dec 11** — 9:00 AM, 11:30 AM, 3:00 PM\n📅 **Thursday, Dec 12** — 10:30 AM, 1:00 PM\n\nWhich works best for you? Or I can check next week too.");
+    return;
+  }
+
+  if (conversationState === 'booking-time') {
+    conversationState = 'initial';
+    botReply("Perfect! I've got that noted. To confirm your booking, I'll just need:\n\n✅ Your full name\n✅ Phone number\n✅ Email address\n\nYou can share those here or call us at **(555) 234-5678** to finalize. We'll send you a confirmation email with all the details!", () => {
+      addChips(["📅 Book another", "🦷 Services", "💳 Insurance", "⏰ Hours"]);
+    });
+    return;
+  }
+
+  if (lower.includes('book') || lower.includes('appointment') || lower.includes('schedule')) {
+    conversationState = 'booking-type';
+    botReply("I'd love to help you book an appointment! 😊", () => {
+      botReply("Here's what I need from you:\n\n📋 **What type of visit?**", () => {
+        addChips(["General Checkup", "Teeth Cleaning", "Emergency", "Cosmetic Consultation"]);
+      });
+    });
+    return;
+  }
+
+  if (lower.includes('service') || lower.includes('offer') || lower.includes('do you do')) {
+    conversationState = 'initial';
+    botReply("We offer a comprehensive range of dental services! Here's an overview:\n\n🦷 **General Dentistry**\nCheckups, cleanings, fillings, extractions\n\n😁 **Cosmetic Dentistry**\nTeeth whitening, veneers, bonding, smile makeovers\n\n🔧 **Restorative**\nCrowns, bridges, implants, dentures\n\n👶 **Pediatric**\nGentle care for kids of all ages\n\n🚨 **Emergency**\nSame-day appointments for urgent issues\n\nWould you like to know more about any of these? Or ready to book?", () => {
+      addChips(["📅 Book an appointment", "💳 Insurance & pricing"]);
+    });
+    return;
+  }
+
+  if (lower.includes('insurance') || lower.includes('pricing') || lower.includes('cost') || lower.includes('price') || lower.includes('pay') || lower.includes('coverage')) {
+    conversationState = 'initial';
+    botReply("Great question! Here's what you need to know about coverage:\n\n✅ **Insurance we accept:**\nAetna, BlueCross BlueShield, Cigna, Delta Dental, United Healthcare, MetLife, Guardian, and most PPO plans.\n\n💰 **No insurance? No problem:**\n• Free initial consultation for new patients\n• Flexible payment plans available\n• 15% discount for uninsured patients paying same-day\n• We accept CareCredit financing\n\nWant me to verify your specific insurance coverage? Just tell me your provider and I can check!", () => {
+      addChips(["📅 Book an appointment", "🦷 Services"]);
+    });
+    return;
+  }
+
+  if (lower.includes('hour') || lower.includes('location') || lower.includes('where') || lower.includes('address') || lower.includes('direction') || lower.includes('open') || lower.includes('close') || lower.includes('parking')) {
+    conversationState = 'initial';
+    botReply("Here's everything you need to find us! 📍\n\n**📍 Location:**\n123 Dental Way, Suite 200\nAustin, TX 78701\n\n**⏰ Hours:**\nMonday – Friday: 8:00 AM – 6:00 PM\nSaturday: 9:00 AM – 2:00 PM\nSunday: Closed\n\n**📞 Phone:** (555) 234-5678\n**🅿️ Parking:** Free parking available in the building garage\n\nWe're right next to the downtown Whole Foods — easy to find! Need directions from a specific location?", () => {
+      addChips(["📅 Book an appointment", "🦷 Services"]);
+    });
+    return;
+  }
+
+  // Fallback
+  conversationState = 'initial';
+  botReply("That's a great question! While I might not have the specific answer right now, I can:\n\n1️⃣ Connect you with our front desk team\n2️⃣ Have a staff member call you back\n3️⃣ Help you book an appointment to discuss in person\n\nWhat would you prefer? Or you can always call us directly at **(555) 234-5678** 😊", () => {
+    addChips(["📅 Book an appointment", "🦷 Services", "💳 Insurance", "⏰ Hours"]);
+  });
+}
+
+function botReply(text, afterCallback) {
+  showTypingIndicator();
+  const delay = 800 + Math.random() * 700;
+  setTimeout(() => {
+    removeTypingIndicator();
+    addBotMessage(text);
+    if (afterCallback) setTimeout(afterCallback, 300);
+  }, delay);
+}
+
+// ===================== SCROLL REVEAL =====================
+function handleReveal() {
+  document.querySelectorAll('.reveal').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight - 80) {
+      el.classList.add('visible');
+    }
+  });
+}
+
+// Nav scroll effect
+function handleNavScroll() {
+  const nav = document.getElementById('navbar');
+  if (window.scrollY > 50) {
+    nav.classList.add('scrolled');
+  } else {
+    nav.classList.remove('scrolled');
+  }
+}
+
+window.addEventListener('scroll', () => { handleReveal(); handleNavScroll(); }, { passive: true });
+window.addEventListener('load', () => { handleReveal(); });
+</script>
+
 </body>
 </html>
