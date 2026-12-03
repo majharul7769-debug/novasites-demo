@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing ROI Calculator Pack — by NovaSite.ai</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        brand: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' },
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #030712; color: #e5e7eb; }
+  .font-display { font-family: 'Space Grotesk', sans-serif; }
+
+  /* Tab underline */
+  .tab-btn { position: relative; transition: color 0.2s; }
+  .tab-btn::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px;
+    border-radius: 3px; background: linear-gradient(90deg, #6366f1, #a78bfa, #6366f1);
+    background-size: 200% 100%; transform: scaleX(0); transition: transform 0.3s ease;
+  }
+  .tab-btn.active { color: #a78bfa; }
+  .tab-btn.active::after { transform: scaleX(1); animation: shimmer 2s linear infinite; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+  /* Glow cards */
+  .glow-card {
+    background: rgba(17,24,39,0.8); border: 1px solid rgba(99,102,241,0.15);
+    border-radius: 16px; backdrop-filter: blur(8px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .glow-card:hover { border-color: rgba(99,102,241,0.35); box-shadow: 0 0 24px rgba(99,102,241,0.08); }
+
+  /* Stat card */
+  .stat-card {
+    background: rgba(17,24,39,0.6); border: 1px solid rgba(99,102,241,0.12);
+    border-radius: 14px; padding: 1.1rem 1.25rem; transition: all 0.3s;
+  }
+  .stat-card:hover { border-color: rgba(99,102,241,0.3); box-shadow: 0 0 20px rgba(99,102,241,0.06); }
+  .stat-card .stat-value { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.65rem; line-height: 1.2; transition: color 0.3s; }
+  .stat-card .stat-label { font-size: 0.78rem; color: #9ca3af; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* Color classes */
+  .c-green { color: #4ade80; } .c-yellow { color: #facc15; } .c-red { color: #f87171; } .c-blue { color: #818cf8; } .c-white { color: #f3f4f6; }
+
+  /* Inputs */
+  .calc-input {
+    background: #111827; border: 1px solid #1f2937; border-radius: 10px;
+    padding: 10px 14px; color: #f3f4f6; width: 100%; font-size: 0.95rem;
+    transition: border-color 0.2s; outline: none;
+  }
+  .calc-input:focus { border-color: #6366f1; }
+
+  /* Range slider */
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: #1f2937; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a78bfa); cursor: pointer; box-shadow: 0 0 8px rgba(99,102,241,0.4); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #a78bfa); cursor: pointer; border: none; }
+
+  /* Select */
+  select.calc-input { cursor: pointer; }
+  select.calc-input option { background: #111827; }
+
+  /* Buttons */
+  .btn-action {
+    padding: 10px 20px; border-radius: 10px; font-weight: 600; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; border: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-copy { background: rgba(99,102,241,0.15); color: #a78bfa; }
+  .btn-copy:hover { background: rgba(99,102,241,0.25); }
+  .btn-export { background: rgba(74,222,128,0.12); color: #4ade80; }
+  .btn-export:hover { background: rgba(74,222,128,0.2); }
+
+  /* Animated number */
+  .anim-num { display: inline-block; }
+
+  /* Print */
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    .no-print { display: none !important; }
+    .glow-card, .stat-card { background: #f9fafb !important; border-color: #d1d5db !important; box-shadow: none !important; }
+    .stat-card .stat-value { color: #111 !important; }
+    .stat-card .stat-label { color: #6b7280 !important; }
+    .calc-input { background: #f3f4f6 !important; color: #111 !important; border-color: #d1d5db !important; }
+  }
+
+  /* Fade in */
+  .calc-panel { animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px); opacity: 0;
+    background: #1f2937; border: 1px solid #374151; color: #e5e7eb; padding: 12px 24px;
+    border-radius: 12px; font-size: 0.9rem; z-index: 999; transition: all 0.35s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Toast -->
+<div id="toast" class="toast">✓ Copied to clipboard</div>
+
+<!-- Header -->
+<header class="no-print text-center pt-10 pb-6 px-4">
+  <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
+    Marketing ROI Calculator Pack
+  </h1>
+  <p class="mt-2 text-gray-400 text-sm tracking-wide">by <span class="text-indigo-400 font-medium">NovaSite.ai</span></p>
+</header>
+
+<!-- Tabs -->
+<nav class="no-print sticky top-0 z-50 bg-gray-950/90 backdrop-blur-md border-b border-gray-800/50 px-4">
+  <div class="max-w-6xl mx-auto flex gap-1 overflow-x-auto py-3 scrollbar-hide" id="tabs">
+    <button class="tab-btn active whitespace-nowrap px-4 py-2 text-sm font-medium rounded-lg" onclick="switchTab(0)">📊 Ad Spend</button>
+    <button class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-medium rounded-lg text-gray-400" onclick="switchTab(1)">🔍 SEO</button>
+    <button class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-medium rounded-lg text-gray-400" onclick="switchTab(2)">✉️ Email</button>
+    <button class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-medium rounded-lg text-gray-400" onclick="switchTab(3)">📱 Social Media</button>
+    <button class="tab-btn whitespace-nowrap px-4 py-2 text-sm font-medium rounded-lg text-gray-400" onclick="switchTab(4)">💎 Client LTV</button>
+  </div>
+</nav>
+
+<!-- Calculator Panels -->
+<main class="max-w-6xl mx-auto px-4 py-8">
+
+<!-- ═══════════ CALC 1: Ad Spend ═══════════ -->
+<section class="calc-panel" id="panel-0">
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Inputs -->
+    <div class="glow-card p-6 space-y-5">
+      <h2 class="font-display text-xl font-bold text-white mb-1">📊 Ad Spend ROI Calculator</h2>
+      <p class="text-gray-500 text-sm mb-4">Calculate the true return on your advertising investment</p>
+
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Monthly Ad Spend ($)</label>
+        <input type="number" class="calc-input" id="c1_spend" value="5000" oninput="calc1()">
+        <input type="range" min="500" max="50000" step="500" value="5000" class="mt-2" oninput="document.getElementById('c1_spend').value=this.value;calc1()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Cost Per Click ($)</label>
+        <input type="number" class="calc-input" id="c1_cpc" value="2.50" step="0.1" oninput="calc1()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Conversion Rate (%)</label>
+        <input type="number" class="calc-input" id="c1_cr" value="3.5" step="0.1" oninput="calc1()">
+        <input type="range" min="0.5" max="20" step="0.5" value="3.5" class="mt-2" oninput="document.getElementById('c1_cr').value=this.value;calc1()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Average Sale Value ($)</label>
+        <input type="number" class="calc-input" id="c1_asv" value="150" oninput="calc1()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Customer Lifetime Value ($)</label>
+        <input type="number" class="calc-input" id="c1_clv" value="450" oninput="calc1()">
+      </div>
+    </div>
+    <!-- Results -->
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="stat-card"><div class="stat-value c-blue" id="c1r_clicks">—</div><div class="stat-label">Monthly Clicks</div></div>
+        <div class="stat-card"><div class="stat-value c-blue" id="c1r_conversions">—</div><div class="stat-label">Monthly Conversions</div></div>
+        <div class="stat-card"><div class="stat-value c-green" id="c1r_revenue">—</div><div class="stat-label">Revenue from Ads</div></div>
+        <div class="stat-card"><div class="stat-value" id="c1r_roi">—</div><div class="stat-label">ROI %</div></div>
+        <div class="stat-card"><div class="stat-value" id="c1r_profit">—</div><div class="stat-label">Profit / Loss</div></div>
+        <div class="stat-card"><div class="stat-value c-white" id="c1r_becpc">—</div><div class="stat-label">Break-even CPC</div></div>
+        <div class="stat-card col-span-2"><div class="stat-value c-blue" id="c1r_recommend">—</div><div class="stat-label">Recommended Budget Adjustment</div></div>
+      </div>
+      <div class="flex gap-3 mt-4 no-print">
+        <button class="btn-action btn-copy" onclick="copyResults(0)">📋 Copy Results</button>
+        <button class="btn-action btn-export" onclick="exportPrint(0)">🖨️ Export</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CALC 2: SEO ═══════════ -->
+<section class="calc-panel hidden" id="panel-1">
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="glow-card p-6 space-y-5">
+      <h2 class="font-display text-xl font-bold text-white mb-1">🔍 SEO ROI Calculator</h2>
+      <p class="text-gray-500 text-sm mb-4">Project the return on your search engine optimization investment</p>
+
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Monthly SEO Investment ($)</label>
+        <input type="number" class="calc-input" id="c2_invest" value="3000" oninput="calc2()">
+        <input type="range" min="500" max="20000" step="250" value="3000" class="mt-2" oninput="document.getElementById('c2_invest').value=this.value;calc2()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Current Organic Traffic / mo</label>
+        <input type="number" class="calc-input" id="c2_curTraffic" value="8000" oninput="calc2()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Target Organic Traffic / mo</label>
+        <input type="number" class="calc-input" id="c2_tgtTraffic" value="20000" oninput="calc2()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Organic Conversion Rate (%)</label>
+        <input type="number" class="calc-input" id="c2_cr" value="2.8" step="0.1" oninput="calc2()">
+        <input type="range" min="0.5" max="15" step="0.5" value="2.8" class="mt-2" oninput="document.getElementById('c2_cr').value=this.value;calc2()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Average Order Value ($)</label>
+        <input type="number" class="calc-input" id="c2_aov" value="120" oninput="calc2()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Timeline (months)</label>
+        <select class="calc-input" id="c2_timeline" onchange="calc2()">
+          <option value="3">3 months</option>
+          <option value="6" selected>6 months</option>
+          <option value="9">9 months</option>
+          <option value="12">12 months</option>
+        </select>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="stat-card"><div class="stat-value c-blue" id="c2r_growth">—</div><div class="stat-label">Projected Traffic Growth</div></div>
+        <div class="stat-card"><div class="stat-value c-green" id="c2r_monthRev">—</div><div class="stat-label">Projected Monthly Revenue</div></div>
+        <div class="stat-card"><div class="stat-value c-white" id="c2r_totalInvest">—</div><div class="stat-label">Total Investment</div></div>
+        <div class="stat-card"><div class="stat-value c-green" id="c2r_totalRev">—</div><div class="stat-label">Total Projected Revenue</div></div>
+        <div class="stat-card"><div class="stat-value" id="c2r_roi">—</div><div class="stat-label">ROI %</div></div>
+        <div class="stat-card"><div class="stat-value c-white" id="c2r_cpv">—</div><div class="stat-label">Cost per Organic Visitor</div></div>
+        <div class="stat-card col-span-2"><div class="stat-value c-blue" id="c2r_payback">—</div><div class="stat-label">Payback Period</div></div>
+      </div>
+      <div class="flex gap-3 mt-4 no-print">
+        <button class="btn-action btn-copy" onclick="copyResults(1)">📋 Copy Results</button>
+        <button class="btn-action btn-export" onclick="exportPrint(1)">🖨️ Export</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CALC 3: Email ═══════════ -->
+<section class="calc-panel hidden" id="panel-2">
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="glow-card p-6 space-y-5">
+      <h2 class="font-display text-xl font-bold text-white mb-1">✉️ Email Marketing ROI Calculator</h2>
+      <p class="text-gray-500 text-sm mb-4">Measure the profitability of your email campaigns</p>
+
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">List Size</label>
+        <input type="number" class="calc-input" id="c3_list" value="12000" oninput="calc3()">
+        <input type="range" min="500" max="100000" step="500" value="12000" class="mt-2" oninput="document.getElementById('c3_list').value=this.value;calc3()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Emails Sent Per Month</label>
+        <input type="number" class="calc-input" id="c3_sent" value="8" oninput="calc3()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Open Rate (%)</label>
+        <input type="number" class="calc-input" id="c3_openRate" value="24" step="0.5" oninput="calc3()">
+        <input type="range" min="5" max="60" step="1" value="24" class="mt-2" oninput="document.getElementById('c3_openRate').value=this.value;calc3()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Click Rate (%)</label>
+        <input type="number" class="calc-input" id="c3_clickRate" value="3.2" step="0.1" oninput="calc3()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Conversion Rate (%)</label>
+        <input type="number" class="calc-input" id="c3_cr" value="5" step="0.5" oninput="calc3()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Average Order Value ($)</label>
+        <input type="number" class="calc-input" id="c3_aov" value="85" oninput="calc3()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Monthly Email Tool Cost ($)</label>
+        <input type="number" class="calc-input" id="c3_toolCost" value="149" oninput="calc3()">
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="stat-card"><div class="stat-value c-blue" id="c3r_opens">—</div><div class="stat-label">Monthly Opens</div></div>
+        <div class="stat-card"><div class="stat-value c-blue" id="c3r_clicks">—</div><div class="stat-label">Monthly Clicks</div></div>
+        <div class="stat-card"><div class="stat-value c-blue" id="c3r_conversions">—</div><div class="stat-label">Monthly Conversions</div></div>
+        <div class="stat-card"><div class="stat-value c-green" id="c3r_revenue">—</div><div class="stat-label">Monthly Revenue</div></div>
+        <div class="stat-card"><div class="stat-value" id="c3r_profit">—</div><div class="stat-label">Monthly Profit</div></div>
+        <div class="stat-card"><div class="stat-value" id="c3r_roi">—</div><div class="stat-label">ROI %</div></div>
+        <div class="stat-card"><div class="stat-value c-white" id="c3r_rps">—</div><div class="stat-label">Revenue per Subscriber</div></div>
+        <div class="stat-card"><div class="stat-value c-white" id="c3r_rpe">—</div><div class="stat-label">Revenue per Email Sent</div></div>
+      </div>
+      <div class="flex gap-3 mt-4 no-print">
+        <button class="btn-action btn-copy" onclick="copyResults(2)">📋 Copy Results</button>
+        <button class="btn-action btn-export" onclick="exportPrint(2)">🖨️ Export</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CALC 4: Social Media ═══════════ -->
+<section class="calc-panel hidden" id="panel-3">
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="glow-card p-6 space-y-5">
+      <h2 class="font-display text-xl font-bold text-white mb-1">📱 Social Media ROI Calculator</h2>
+      <p class="text-gray-500 text-sm mb-4">Quantify the value of your social media presence</p>
+
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Monthly Social Spend ($) — ads + management</label>
+        <input type="number" class="calc-input" id="c4_spend" value="2500" oninput="calc4()">
+        <input type="range" min="200" max="25000" step="100" value="2500" class="mt-2" oninput="document.getElementById('c4_spend').value=this.value;calc4()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Followers</label>
+        <input type="number" class="calc-input" id="c4_followers" value="15000" oninput="calc4()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Engagement Rate (%)</label>
+        <input type="number" class="calc-input" id="c4_er" value="4.2" step="0.1" oninput="calc4()">
+        <input type="range" min="0.5" max="15" step="0.5" value="4.2" class="mt-2" oninput="document.getElementById('c4_er').value=this.value;calc4()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Click-through Rate (%)</label>
+        <input type="number" class="calc-input" id="c4_ctr" value="2.5" step="0.1" oninput="calc4()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Website Conversion Rate (%)</label>
+        <input type="number" class="calc-input" id="c4_wcr" value="3" step="0.5" oninput="calc4()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Average Sale Value ($)</label>
+        <input type="number" class="calc-input" id="c4_asv" value="95" oninput="calc4()">
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="stat-card"><div class="stat-value c-blue" id="c4r_engaged">—</div><div class="stat-label">Monthly Engaged Users</div></div>
+        <div class="stat-card"><div class="stat-value c-blue" id="c4r_visitors">—</div><div class="stat-label">Website Visitors from Social</div></div>
+        <div class="stat-card"><div class="stat-value c-blue" id="c4r_conversions">—</div><div class="stat-label">Monthly Conversions</div></div>
+        <div class="stat-card"><div class="stat-value c-green" id="c4r_revenue">—</div><div class="stat-label">Monthly Revenue</div></div>
+        <div class="stat-card"><div class="stat-value" id="c4r_roi">—</div><div class="stat-label">ROI %</div></div>
+        <div class="stat-card"><div class="stat-value c-white" id="c4r_cpe">—</div><div class="stat-label">Cost per Engagement</div></div>
+        <div class="stat-card col-span-2"><div class="stat-value c-white" id="c4r_cpc">—</div><div class="stat-label">Cost per Conversion</div></div>
+      </div>
+      <div class="flex gap-3 mt-4 no-print">
+        <button class="btn-action btn-copy" onclick="copyResults(3)">📋 Copy Results</button>
+        <button class="btn-action btn-export" onclick="exportPrint(3)">🖨️ Export</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CALC 5: Client LTV ═══════════ -->
+<section class="calc-panel hidden" id="panel-4">
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="glow-card p-6 space-y-5">
+      <h2 class="font-display text-xl font-bold text-white mb-1">💎 Client Lifetime Value Calculator</h2>
+      <p class="text-gray-500 text-sm mb-4">Understand the true long-term value of each customer</p>
+
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Average Purchase Value ($)</label>
+        <input type="number" class="calc-input" id="c5_apv" value="250" oninput="calc5()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Purchase Frequency (times per year)</label>
+        <input type="number" class="calc-input" id="c5_freq" value="4" step="0.5" oninput="calc5()">
+        <input type="range" min="1" max="52" step="1" value="4" class="mt-2" oninput="document.getElementById('c5_freq').value=this.value;calc5()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Customer Lifespan (years)</label>
+        <input type="number" class="calc-input" id="c5_lifespan" value="5" step="0.5" oninput="calc5()">
+        <input type="range" min="1" max="20" step="0.5" value="5" class="mt-2" oninput="document.getElementById('c5_lifespan').value=this.value;calc5()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Gross Margin (%)</label>
+        <input type="number" class="calc-input" id="c5_margin" value="65" step="1" oninput="calc5()">
+        <input type="range" min="10" max="95" step="5" value="65" class="mt-2" oninput="document.getElementById('c5_margin').value=this.value;calc5()">
+      </div>
+      <div>
+        <label class="text-sm text-gray-400 mb-1 block">Customer Acquisition Cost ($)</label>
+        <input type="number" class="calc-input" id="c5_cac" value="180" oninput="calc5()">
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="stat-card"><div class="stat-value c-green" id="c5r_clv">—</div><div class="stat-label">Customer Lifetime Value</div></div>
+        <div class="stat-card"><div class="stat-value" id="c5r_netClv">—</div><div class="stat-label">Net CLV (after acquisition)</div></div>
+        <div class="stat-card"><div class="stat-value" id="c5r_ratio">—</div><div class="stat-label">CLV : CAC Ratio</div></div>
+        <div class="stat-card"><div class="stat-value c-white" id="c5r_payback">—</div><div class="stat-label">Payback Period</div></div>
+        <div class="stat-card"><div class="stat-value c-blue" id="c5r_annual">—</div><div class="stat-label">Annual Customer Value</div></div>
+        <div class="stat-card"><div class="stat-value c-green" id="c5r_maxSpend">—</div><div class="stat-label">Recommended Max Acquisition Spend</div></div>
+      </div>
+      <div class="flex gap-3 mt-4 no-print">
+        <button class="btn-action btn-copy" onclick="copyResults(4)">📋 Copy Results</button>
+        <button class="btn-action btn-export" onclick="exportPrint(4)">🖨️ Export</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Watermark -->
+<footer class="text-center py-8 text-gray-700 text-xs tracking-widest uppercase no-print">
+  Powered by NovaSite.ai
+</footer>
+
+<script>
+// ─── Utility ────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const v = id => parseFloat($(id).value) || 0;
+const fmt = n => n.toLocaleString('en-US', {maximumFractionDigits: 0});
+const fmtD = (n,d=2) => n.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtM = n => '$' + fmt(n);
+const fmtP = n => fmtD(n) + '%';
+
+function roiColor(roi) { return roi >= 100 ? 'c-green' : roi >= 0 ? 'c-yellow' : 'c-red'; }
+function profitColor(p) { return p > 0 ? 'c-green' : p === 0 ? 'c-yellow' : 'c-red'; }
+function ratioColor(r) { return r >= 3 ? 'c-green' : r >= 1 ? 'c-yellow' : 'c-red'; }
+
+function set(id, val, colorClass) {
+  const el = $(id);
+  el.textContent = val;
+  if (colorClass) { el.className = 'stat-value ' + colorClass; }
+}
+
+// ─── Tab Switching ──────────────────────────────────────
+let activeTab = 0;
+function switchTab(i) {
+  activeTab = i;
+  document.querySelectorAll('.tab-btn').forEach((b, idx) => {
+    b.classList.toggle('active', idx === i);
+    if (idx !== i) b.classList.add('text-gray-400'); else b.classList.remove('text-gray-400');
+  });
+  document.querySelectorAll('.calc-panel').forEach((p, idx) => {
+    p.classList.toggle('hidden', idx !== i);
+  });
+  [calc1, calc2, calc3, calc4, calc5][i]();
+}
+
+// ─── CALC 1: Ad Spend ───────────────────────────────────
+function calc1() {
+  const spend = v('c1_spend'), cpc = v('c1_cpc'), cr = v('c1_cr')/100, asv = v('c1_asv'), clv = v('c1_clv');
+  const clicks = cpc > 0 ? spend / cpc : 0;
+  const conversions = clicks * cr;
+  const revenue = conversions * asv;
+  const ltRevenue = conversions * clv;
+  const roi = spend > 0 ? ((revenue - spend) / spend) * 100 : 0;
+  const profit = revenue - spend;
+  const beCpc = (cr * asv) > 0 ? cr * asv : 0;
+  let recommend = '';
+  if (roi > 150) recommend = '🚀 Scale up — increase budget 30-50%';
+  else if (roi > 50) recommend = '✅ Healthy — consider 10-20% increase';
+  else if (roi > 0) recommend = '⚠️ Marginal — optimise before scaling';
+  else recommend = '🛑 Negative ROI — pause and restructure';
+
+  set('c1r_clicks', fmt(clicks), 'c-blue');
+  set('c1r_conversions', fmt(conversions), 'c-blue');
+  set('c1r_revenue', fmtM(revenue), 'c-green');
+  set('c1r_roi', fmtP(roi), roiColor(roi));
+  set('c1r_profit', (profit >= 0 ? '+' : '') + fmtM(profit), profitColor(profit));
+  set('c1r_becpc', '$' + fmtD(beCpc), 'c-white');
+  set('c1r_recommend', recommend, 'c-blue');
+}
+
+// ─── CALC 2: SEO ────────────────────────────────────────
+function calc2() {
+  const invest = v('c2_invest'), cur = v('c2_curTraffic'), tgt = v('c2_tgtTraffic');
+  const cr = v('c2_cr')/100, aov = v('c2_aov'), months = parseInt($('c2_timeline').value);
+  const growth = tgt - cur;
+  const monthlyRevenue = tgt * cr * aov;
+  const totalInvest = invest * months;
+  // Progressive traffic growth: average over timeline
+  const avgTraffic = cur + (growth * 0.5);
+  const totalRev = avgTraffic * cr * aov * months;
+  const roi = totalInvest > 0 ? ((totalRev - totalInvest) / totalInvest) * 100 : 0;
+  const cpv = growth > 0 ? (totalInvest / (growth * months)) : 0;
+  const monthlyProfit = monthlyRevenue - invest;
+  const payback = monthlyProfit > 0 ? totalInvest / monthlyProfit : Infinity;
+
+  set('c2r_growth', '+' + fmt(growth) + ' visitors', 'c-blue');
+  set('c2r_monthRev', fmtM(monthlyRevenue), 'c-green');
+  set('c2r_totalInvest', fmtM(totalInvest), 'c-white');
+  set('c2r_totalRev', fmtM(totalRev), 'c-green');
+  set('c2r_roi', fmtP(roi), roiColor(roi));
+  set('c2r_cpv', '$' + fmtD(cpv), 'c-white');
+  set('c2r_payback', payback === Infinity ? 'N/A' : fmtD(payback, 1) + ' months', payback <= months ? 'c-green' : 'c-yellow');
+}
+
+// ─── CALC 3: Email ──────────────────────────────────────
+function calc3() {
+  const list = v('c3_list'), sent = v('c3_sent');
+  const openRate = v('c3_openRate')/100, clickRate = v('c3_clickRate')/100, cr = v('c3_cr')/100;
+  const aov = v('c3_aov'), toolCost = v('c3_toolCost');
+  const totalSent = list * sent;
+  const opens = totalSent * openRate;
+  const clicks = totalSent * clickRate;
+  const conversions = clicks * cr;
+  const revenue = conversions * aov;
+  const profit = revenue - toolCost;
+  const roi = toolCost > 0 ? ((revenue - toolCost) / toolCost) * 100 : 0;
+  const rps = list > 0 ? revenue / list : 0;
+  const rpe = totalSent > 0 ? revenue / totalSent : 0;
+
+  set('c3r_opens', fmt(opens), 'c-blue');
+  set('c3r_clicks', fmt(clicks), 'c-blue');
+  set('c3r_conversions', fmt(conversions), 'c-blue');
+  set('c3r_revenue', fmtM(revenue), 'c-green');
+  set('c3r_profit', (profit >= 0 ? '+' : '') + fmtM(profit), profitColor(profit));
+  set('c3r_roi', fmtP(roi), roiColor(roi));
+  set('c3r_rps', '$' + fmtD(rps), 'c-white');
+  set('c3r_rpe', '$' + fmtD(rpe), 'c-white');
+}
+
+// ─── CALC 4: Social Media ───────────────────────────────
+function calc4() {
+  const spend = v('c4_spend'), followers = v('c4_followers');
+  const er = v('c4_er')/100, ctr = v('c4_ctr')/100, wcr = v('c4_wcr')/100, asv = v('c4_asv');
+  const engaged = followers * er;
+  const visitors = engaged * ctr;
+  const conversions = visitors * wcr;
+  const revenue = conversions * asv;
+  const roi = spend > 0 ? ((revenue - spend) / spend) * 100 : 0;
+  const cpe = engaged > 0 ? spend / engaged : 0;
+  const cpc = conversions > 0 ? spend / conversions : 0;
+
+  set('c4r_engaged', fmt(engaged), 'c-blue');
+  set('c4r_visitors', fmt(visitors), 'c-blue');
+  set('c4r_conversions', fmt(conversions), 'c-blue');
+  set('c4r_revenue', fmtM(revenue), 'c-green');
+  set('c4r_roi', fmtP(roi), roiColor(roi));
+  set('c4r_cpe', '$' + fmtD(cpe), 'c-white');
+  set('c4r_cpc', '$' + fmtD(cpc), 'c-white');
+}
+
+// ─── CALC 5: Client LTV ────────────────────────────────
+function calc5() {
+  const apv = v('c5_apv'), freq = v('c5_freq'), lifespan = v('c5_lifespan');
+  const margin = v('c5_margin')/100, cac = v('c5_cac');
+  const clv = apv * freq * lifespan;
+  const netClv = clv - cac;
+  const ratio = cac > 0 ? clv / cac : 0;
+  const annualValue = apv * freq;
+  const annualProfit = annualValue * margin;
+  const payback = annualProfit > 0 ? cac / annualProfit : Infinity;
+  const maxSpend = clv * margin * 0.33; // 33% of gross profit from customer
+
+  set('c5r_clv', fmtM(clv), 'c-green');
+  set('c5r_netClv', (netClv >= 0 ? '+' : '') + fmtM(netClv), profitColor(netClv));
+  set('c5r_ratio', fmtD(ratio, 1) + ':1', ratioColor(ratio));
+  set('c5r_payback', payback === Infinity ? 'N/A' : fmtD(payback, 1) + ' months', payback <= 12 ? 'c-green' : 'c-yellow');
+  set('c5r_annual', fmtM(annualValue), 'c-blue');
+  set('c5r_maxSpend', fmtM(maxSpend), 'c-green');
+}
+
+// ─── Copy Results ───────────────────────────────────────
+function getResultsText(idx) {
+  const titles = ['Ad Spend ROI', 'SEO ROI', 'Email Marketing ROI', 'Social Media ROI', 'Client Lifetime Value'];
+  const panel = $('panel-' + idx);
+  const cards = panel.querySelectorAll('.stat-card');
+  let text = `── ${titles[idx]} Calculator ──\n`;
+  text += `Generated by NovaSite.ai Marketing ROI Calculator Pack\n\n`;
+  cards.forEach(card => {
+    const val = card.querySelector('.stat-value').textContent;
+    const label = card.querySelector('.stat-label').textContent;
+    text += `${label}: ${val}\n`;
+  });
+  // Include inputs
+  text += '\n── Inputs ──\n';
+  const inputs = panel.querySelectorAll('.calc-input');
+  inputs.forEach(inp => {
+    const label = inp.previousElementSibling?.textContent || inp.closest('div')?.querySelector('label')?.textContent || '';
+    if (label) text += `${label.trim()}: ${inp.value}\n`;
+  });
+  return text;
+}
+
+function copyResults(idx) {
+  const text = getResultsText(idx);
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = $('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  });
+}
+
+// ─── Export / Print ─────────────────────────────────────
+function exportPrint(idx) {
+  // Show only this panel for printing
+  document.querySelectorAll('.calc-panel').forEach((p, i) => p.classList.toggle('hidden', i !== idx));
+  window.print();
+}
+
+// ─── Init ───────────────────────────────────────────────
+calc1();
+
+// Sync range sliders bidirectionally
+document.querySelectorAll('input[type=range]').forEach(slider => {
+  const target = slider.getAttribute('oninput')?.match(/getElementById\('([^']+)'\)/)?.[1];
+  if (target) {
+    $(target).addEventListener('input', () => { slider.value = $(target).value; });
+  }
+});
+</script>
+</body>
+</html>
